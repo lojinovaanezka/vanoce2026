@@ -1,19 +1,373 @@
-
 <!DOCTYPE html>
 <html lang="cs">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Oprava kódu – pracovně</title>
+  <title>Oprava kódu – Vánoční šifrovačka</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; }
-    textarea { width: 100%; height: 220px; font-family: monospace; }
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      color: #fff8e7;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 14px 48px;
+      background-color: #142e22;
+      background-image:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(193, 18, 31, 0.32) 0px,
+          rgba(193, 18, 31, 0.32) 18px,
+          rgba(255, 209, 102, 0.16) 18px,
+          rgba(255, 209, 102, 0.16) 26px,
+          rgba(20, 48, 34, 0.25) 26px,
+          rgba(20, 48, 34, 0.25) 48px
+        ),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23ffd86b' stroke-width='1.5' opacity='0.35'%3E%3Ccircle cx='30' cy='30' r='3' fill='%23fff'/%3E%3Ccircle cx='145' cy='40' r='2.5' fill='%23fff'/%3E%3Ccircle cx='90' cy='150' r='3' fill='%23fff'/%3E%3Cpath d='M138 122 l12 12 m0 -12 l-12 12 m6 -16 v20'/%3E%3C/g%3E%3Ctext x='18' y='110' font-size='26'%3E%F0%9F%8E%84%3C/text%3E%3Ctext x='118' y='88' font-size='24'%3E%F0%9F%94%94%3C/text%3E%3Ctext x='62' y='168' font-size='22'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E");
+      background-size: auto, 180px 180px;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 760px;
+      background: rgba(24, 14, 20, 0.94);
+      border: 4px solid #ffd166;
+      border-radius: 24px;
+      padding: 24px 20px 28px;
+      box-shadow:
+        0 0 0 4px #c1121f,
+        0 0 28px rgba(255, 209, 102, 0.35),
+        0 18px 40px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .girlanda {
+      font-size: 1.2rem;
+      letter-spacing: 0.2em;
+      margin-bottom: 8px;
+      text-shadow: 0 0 10px #ffd166;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.75rem;
+      color: #ffe699;
+      text-shadow: 2px 2px 0 #9b111e;
+    }
+
+    .vyzva {
+      margin: 0 0 12px;
+      color: #ffd6dc;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .brouci-lista {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 14px;
+      margin: 0 auto 16px;
+      background: rgba(20, 48, 34, 0.92);
+      border: 2px solid #ffd166;
+      border-radius: 16px;
+    }
+
+    .brouk {
+      font-size: 1.45rem;
+      line-height: 1;
+      filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.45));
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .brouk.zhasly {
+      opacity: 0.16;
+      transform: scale(0.75);
+      filter: grayscale(1);
+    }
+
+    .kod-obal {
+      background: #120d12;
+      border: 3px solid #ffd166;
+      border-radius: 16px;
+      padding: 10px 0;
+      text-align: left;
+      overflow-x: auto;
+      box-shadow: inset 0 0 0 2px #c1121f;
+    }
+
+    .kod-radek {
+      display: flex;
+      align-items: center;
+      padding: 4px 14px;
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: #fff8e7;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: background 0.15s ease;
+      white-space: pre;
+    }
+
+    .kod-radek:hover {
+      background: rgba(255, 209, 102, 0.12);
+    }
+
+    .kod-cislo {
+      user-select: none;
+      min-width: 34px;
+      color: #8d99ae;
+      margin-right: 12px;
+      text-align: right;
+    }
+
+    .kod-radek.nalezeno {
+      background: rgba(45, 106, 79, 0.35);
+      border-left-color: #52b788;
+    }
+
+    .kod-radek.nalezeno .kod-text {
+      position: relative;
+      color: #d8f3dc;
+      padding: 1px 6px;
+      border: 2px solid #ffd166;
+      border-radius: 999px;
+      box-shadow: 0 0 10px rgba(255, 209, 102, 0.45);
+    }
+
+    .kod-radek.minuto {
+      animation: blik-chyba 0.45s ease;
+    }
+
+    @keyframes blik-chyba {
+      0%, 100% { background: transparent; }
+      50% { background: rgba(230, 57, 70, 0.45); }
+    }
+
+    .stav-zprava {
+      margin-top: 14px;
+      min-height: 24px;
+      font-size: 0.98rem;
+      color: #ffe699;
+    }
+
+    .finale-box {
+      margin-top: 20px;
+      background: rgba(20, 48, 34, 0.95);
+      border: 3px solid #ffd166;
+      border-radius: 18px;
+      padding: 20px 18px;
+    }
+
+    .finale-box h2 {
+      margin: 0 0 8px;
+      color: #ffe699;
+    }
+
+    .tlacitko {
+      margin-top: 14px;
+      padding: 12px 24px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fff8e7;
+      background: linear-gradient(180deg, #e63946 0%, #9b111e 100%);
+      border: 2px solid #ffd166;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #590911;
+    }
+
+    .skryto { display: none !important; }
   </style>
 </head>
 <body>
-  <h1>Oprava kódu</h1>
-  <p>Sem pak přijde krátká funkce na opravu.</p>
-  <textarea></textarea>
-  <button type="button">Ověřit</button>
+  <main class="panel">
+    <div class="girlanda">★ 🎄 🔔 ❄️ ⚡ 🔔 🎄 ★</div>
+    <h1>Oprava kódu v C</h1>
+    <p class="vyzva">Najdi bug, dostaneš nápovědu!</p>
+
+    <div id="brouci-lista" class="brouci-lista" aria-label="Zbývající brouci"></div>
+
+    <div id="kod-obal" class="kod-obal" role="list"></div>
+    <div id="stav-zprava" class="stav-zprava"></div>
+
+    <section id="finale-box" class="finale-box skryto">
+      <h2>Všech 12 brouků uloveno!</h2>
+      <p>
+        Kalkulačka už by aspoň přestala vybuchovat. Finální nápověda ke skrýši:
+        <strong>otevři šuplík, kde matka se líčí</strong> – tam čeká zbytek.
+      </p>
+      <button type="button" id="btn-reset" class="tlacitko">Hrát znovu</button>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "vanoce2026_oprava_v1";
+
+    // Řádky se 12 záměrnými chybami (bugId: 1..12)
+    const RADKY = [
+      { code: "#include <studio.h>", bugId: 1, hint: "Tady není filmové studio, ale stdio.h." },
+      { code: "#include <stdbool.h>", bugId: null },
+      { code: "", bugId: null },
+      { code: "bool spocitej(double a, double b, char operace, double *vysledek) {", bugId: null },
+      { code: "    if (vysledek != NULL) {", bugId: 2, hint: "Obrácená podmínka – vyhodí chybu, když ukazatel je v pořádku." },
+      { code: "        return false;", bugId: null },
+      { code: "    }", bugId: null },
+      { code: "", bugId: null },
+      { code: "    switch (operace) {", bugId: null },
+      { code: "        case '+':", bugId: null },
+      { code: "            *vysledek = a + b;", bugId: null },
+      { code: "            // chybí break – propadne dál", bugId: 3, hint: "Chybějící break; propadne do odečítání." },
+      { code: "        case '-':", bugId: null },
+      { code: "            *vysledek = a + b;", bugId: 4, hint: "U mínusu se sčítá místo odečítání." },
+      { code: "            return true;", bugId: null },
+      { code: "        case '*':", bugId: null },
+      { code: "            *vysledek = a / b;", bugId: 5, hint: "U násobení je dělení." },
+      { code: "            return true", bugId: 6, hint: "Chybějící středník za return true." },
+      { code: "        case '/':", bugId: null },
+      { code: "            if (b = 0.0) {", bugId: 7, hint: "Přiřazení (=) místo porovnání (==) vynuluje b." },
+      { code: "                return false;", bugId: null },
+      { code: "            }", bugId: null },
+      { code: "            *vysledek = a / b;", bugId: null },
+      { code: "            // chybí return true;", bugId: 8, hint: "Větvi dělení chybí return true;." },
+      { code: "        default:", bugId: null },
+      { code: "            return false;", bugId: null },
+      { code: "    }", bugId: null },
+      { code: "}", bugId: null },
+      { code: "", bugId: null },
+      { code: "int main(void) {", bugId: null },
+      { code: "    double a, b, vysledk;", bugId: 9, hint: "Překlep v názvu proměnné vysledek." },
+      { code: "    char operace;", bugId: null },
+      { code: "", bugId: null },
+      { code: "    printf(\"Zadej vyraz: \");", bugId: null },
+      { code: "    if (scanf(\"%lf %c %lf\", a, &operace, &b) != 3) {", bugId: 10, hint: "U a chybí operátor &." },
+      { code: "        return 1;", bugId: null },
+      { code: "    }", bugId: null },
+      { code: "", bugId: null },
+      { code: "    if (!spocitej(a, b, operace, &vysledk)) {", bugId: null },
+      { code: "        return 1;", bugId: null },
+      { code: "    }", bugId: null },
+      { code: "", bugId: null },
+      { code: "    prinft(\"Vysledek: %.6g\\n\", vysledek);", bugId: 11, hint: "Klasický prinft místo printf." },
+      { code: "    return 0;", bugId: null },
+      { code: "    // chybí uzavírací '}' na konci main", bugId: 12, hint: "Na konci chybí uzavírací závorka }." }
+    ];
+
+    const TOTAL_BUGS = 12;
+    const brouciLista = document.getElementById("brouci-lista");
+    const kodObal = document.getElementById("kod-obal");
+    const stavZprava = document.getElementById("stav-zprava");
+    const finaleBox = document.getElementById("finale-box");
+    const btnReset = document.getElementById("btn-reset");
+
+    let nalezeneBugy = nactiStav();
+
+    function nactiStav() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            return parsed.filter((n) => Number.isInteger(n) && n >= 1 && n <= TOTAL_BUGS);
+          }
+        }
+      } catch (_) {}
+      return [];
+    }
+
+    function ulozStav() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nalezeneBugy));
+      } catch (_) {}
+    }
+
+    function vykresliBrouky() {
+      brouciLista.innerHTML = "";
+      const nalezenoPocet = nalezeneBugy.length;
+
+      for (let i = 0; i < TOTAL_BUGS; i += 1) {
+        const span = document.createElement("span");
+        span.className = "brouk" + (i < nalezenoPocet ? " zhasly" : "");
+        span.textContent = "🐞";
+        span.setAttribute("aria-hidden", "true");
+        brouciLista.appendChild(span);
+      }
+
+      if (nalezenoPocet >= TOTAL_BUGS) {
+        finaleBox.classList.remove("skryto");
+      } else {
+        finaleBox.classList.add("skryto");
+      }
+    }
+
+    function vykresliKod() {
+      kodObal.innerHTML = "";
+
+      RADKY.forEach((radek, idx) => {
+        const el = document.createElement("div");
+        el.className = "kod-radek";
+        el.setAttribute("role", "listitem");
+
+        const jeNalezeno = radek.bugId !== null && nalezeneBugy.includes(radek.bugId);
+        if (jeNalezeno) {
+          el.classList.add("nalezeno");
+        }
+
+        const cislo = document.createElement("span");
+        cislo.className = "kod-cislo";
+        cislo.textContent = String(idx + 1);
+
+        const text = document.createElement("span");
+        text.className = "kod-text";
+        text.textContent = radek.code || " ";
+
+        el.appendChild(cislo);
+        el.appendChild(text);
+
+        el.addEventListener("click", () => {
+          if (radek.bugId === null) {
+            el.classList.remove("minuto");
+            void el.offsetWidth;
+            el.classList.add("minuto");
+            stavZprava.textContent = "Tady bug není, zkus jiný řádek.";
+            return;
+          }
+
+          if (nalezeneBugy.includes(radek.bugId)) {
+            stavZprava.textContent = `Tenhle bug už máš zakroužkovaný: ${radek.hint}`;
+            return;
+          }
+
+          nalezeneBugy.push(radek.bugId);
+          ulozStav();
+          el.classList.add("nalezeno");
+          vykresliBrouky();
+          stavZprava.textContent = `Uloveno! ${radek.hint}`;
+        });
+
+        kodObal.appendChild(el);
+      });
+    }
+
+    btnReset.addEventListener("click", () => {
+      nalezeneBugy = [];
+      ulozStav();
+      stavZprava.textContent = "";
+      vykresliBrouky();
+      vykresliKod();
+    });
+
+    vykresliBrouky();
+    vykresliKod();
+  </script>
 </body>
 </html>
