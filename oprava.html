@@ -211,9 +211,9 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "vanoce2026_oprava_v1";
+    const STORAGE_KEY = "vanoce2026_oprava_v2";
 
-    // Řádky se 12 záměrnými chybami (bugId: 1..12)
+    // 12 překlepů a vyloženě chybných řádků (bez komentářů napovídajících chyby)
     const RADKY = [
       { code: "#include <studio.h>", bugId: 1, hint: "Tady není filmové studio, ale stdio.h." },
       { code: "#include <stdbool.h>", bugId: null },
@@ -225,41 +225,41 @@
       { code: "", bugId: null },
       { code: "    switch (operace) {", bugId: null },
       { code: "        case '+':", bugId: null },
-      { code: "            *vysledek = a + b;", bugId: null },
-      { code: "            // chybí break – propadne dál", bugId: 3, hint: "Chybějící break; propadne do odečítání." },
+      { code: "            *vysledek = a - b;", bugId: 3, hint: "U sčítání je mínus." },
+      { code: "            return true;", bugId: null },
       { code: "        case '-':", bugId: null },
-      { code: "            *vysledek = a + b;", bugId: 4, hint: "U mínusu se sčítá místo odečítání." },
+      { code: "            *vysledek = a + b;", bugId: 4, hint: "U odečítání je plus." },
       { code: "            return true;", bugId: null },
       { code: "        case '*':", bugId: null },
       { code: "            *vysledek = a / b;", bugId: 5, hint: "U násobení je dělení." },
-      { code: "            return true", bugId: 6, hint: "Chybějící středník za return true." },
+      { code: "            return true;", bugId: null },
       { code: "        case '/':", bugId: null },
-      { code: "            if (b = 0.0) {", bugId: 7, hint: "Přiřazení (=) místo porovnání (==) vynuluje b." },
+      { code: "            if (b = 0.0) {", bugId: 6, hint: "Přiřazení (=) místo porovnání (==)." },
       { code: "                return false;", bugId: null },
       { code: "            }", bugId: null },
-      { code: "            *vysledek = a / b;", bugId: null },
-      { code: "            // chybí return true;", bugId: 8, hint: "Větvi dělení chybí return true;." },
+      { code: "            *vysledek = a * b;", bugId: 7, hint: "U dělení je násobení." },
+      { code: "            return true;", bugId: null },
       { code: "        default:", bugId: null },
       { code: "            return false;", bugId: null },
       { code: "    }", bugId: null },
       { code: "}", bugId: null },
       { code: "", bugId: null },
       { code: "int main(void) {", bugId: null },
-      { code: "    double a, b, vysledk;", bugId: 9, hint: "Překlep v názvu proměnné vysledek." },
+      { code: "    double a, b, vysledk;", bugId: 8, hint: "Překlep v názvu proměnné vysledek." },
       { code: "    char operace;", bugId: null },
       { code: "", bugId: null },
       { code: "    printf(\"Zadej vyraz: \");", bugId: null },
-      { code: "    if (scanf(\"%lf %c %lf\", a, &operace, &b) != 3) {", bugId: 10, hint: "U a chybí operátor &." },
+      { code: "    if (scanf(\"%lf %c %lf\", a, &operace, &b) != 3) {", bugId: 9, hint: "U a chybí operátor &." },
       { code: "        return 1;", bugId: null },
       { code: "    }", bugId: null },
       { code: "", bugId: null },
-      { code: "    if (!spocitej(a, b, operace, &vysledk)) {", bugId: null },
+      { code: "    if (!spocitej(a, b, operace, &vysledek)) {", bugId: 10, hint: "Špatný název proměnné vysledek." },
       { code: "        return 1;", bugId: null },
       { code: "    }", bugId: null },
       { code: "", bugId: null },
       { code: "    prinft(\"Vysledek: %.6g\\n\", vysledek);", bugId: 11, hint: "Klasický prinft místo printf." },
-      { code: "    return 0;", bugId: null },
-      { code: "    // chybí uzavírací '}' na konci main", bugId: 12, hint: "Na konci chybí uzavírací závorka }." }
+      { code: "    return 1;", bugId: 12, hint: "Při úspěšném doběhnutí se vrací 0, ne 1." },
+      { code: "}", bugId: null }
     ];
 
     const TOTAL_BUGS = 12;
