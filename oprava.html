@@ -167,8 +167,27 @@
     }
 
     .finale-box h2 {
-      margin: 0 0 8px;
+      margin: 0 0 12px;
       color: #ffe699;
+    }
+
+    .finale-obrazek-box {
+      background: #fffdf7;
+      border: 3px solid #ffd166;
+      border-radius: 16px;
+      padding: 10px;
+      margin: 0 auto;
+      box-shadow: inset 0 0 0 2px #c1121f;
+    }
+
+    .finale-obrazek-box img {
+      display: block;
+      max-width: 100%;
+      max-height: 460px;
+      width: auto;
+      height: auto;
+      margin: 0 auto;
+      border-radius: 10px;
     }
 
     .tlacitko {
@@ -201,19 +220,18 @@
     <div id="stav-zprava" class="stav-zprava"></div>
 
     <section id="finale-box" class="finale-box skryto">
-      <h2>Všech 12 brouků uloveno!</h2>
-      <p>
-        Kalkulačka už by aspoň přestala vybuchovat. Finální nápověda ke skrýši:
-        <strong>otevři šuplík, kde matka se líčí</strong> – tam čeká zbytek.
-      </p>
+      <h2>Všech 10 brouků uloveno!</h2>
+      <div class="finale-obrazek-box">
+        <img src="./napoveda.jpg" alt="Finální nápověda ke skrýši" />
+      </div>
       <button type="button" id="btn-reset" class="tlacitko">Hrát znovu</button>
     </section>
   </main>
 
   <script>
-    const STORAGE_KEY = "vanoce2026_oprava_v2";
+    const STORAGE_KEY = "vanoce2026_oprava_v4";
 
-    // 12 překlepů a vyloženě chybných řádků (bez komentářů napovídajících chyby)
+    // 10 chyb (bez původního 8. a 12.)
     const RADKY = [
       { code: "#include <studio.h>", bugId: 1, hint: "Tady není filmové studio, ale stdio.h." },
       { code: "#include <stdbool.h>", bugId: null },
@@ -225,19 +243,22 @@
       { code: "", bugId: null },
       { code: "    switch (operace) {", bugId: null },
       { code: "        case '+':", bugId: null },
-      { code: "            *vysledek = a - b;", bugId: 3, hint: "U sčítání je mínus." },
+      { code: "            *vysledek = a - b;", bugId: 3, hint: "U sčítání se vloudilo odečítání." },
       { code: "            return true;", bugId: null },
       { code: "        case '-':", bugId: null },
-      { code: "            *vysledek = a + b;", bugId: 4, hint: "U odečítání je plus." },
+      { code: "            *vysledek = a - b;", bugId: null },
       { code: "            return true;", bugId: null },
       { code: "        case '*':", bugId: null },
-      { code: "            *vysledek = a / b;", bugId: 5, hint: "U násobení je dělení." },
+      { code: "            *vysledek = a / b;", bugId: 4, hint: "U násobení je dělení." },
       { code: "            return true;", bugId: null },
       { code: "        case '/':", bugId: null },
-      { code: "            if (b = 0.0) {", bugId: 6, hint: "Přiřazení (=) místo porovnání (==)." },
+      { code: "            if (b = 0.0) {", bugId: 5, hint: "Přiřazení (=) místo porovnání (==)." },
       { code: "                return false;", bugId: null },
       { code: "            }", bugId: null },
-      { code: "            *vysledek = a * b;", bugId: 7, hint: "U dělení je násobení." },
+      { code: "            if (b == 0.0)) {", bugId: 6, hint: "Zrcadlově zdvojená závorka v podmínce." },
+      { code: "                return false;", bugId: null },
+      { code: "            }", bugId: null },
+      { code: "            *vysledek = a - b;", bugId: 7, hint: "U dělení je zopakované a - b." },
       { code: "            return true;", bugId: null },
       { code: "        default:", bugId: null },
       { code: "            return false;", bugId: null },
@@ -245,24 +266,24 @@
       { code: "}", bugId: null },
       { code: "", bugId: null },
       { code: "int main(void) {", bugId: null },
-      { code: "    double a, b, vysledk;", bugId: 8, hint: "Překlep v názvu proměnné vysledek." },
+      { code: "    double a, b, vysledek;", bugId: null },
       { code: "    char operace;", bugId: null },
       { code: "", bugId: null },
       { code: "    printf(\"Zadej vyraz: \");", bugId: null },
-      { code: "    if (scanf(\"%lf %c %lf\", a, &operace, &b) != 3) {", bugId: 9, hint: "U a chybí operátor &." },
+      { code: "    if (scanf(\"%lf %c %lf\", a, &operace, &b) != 3) {", bugId: 8, hint: "U a chybí operátor &." },
       { code: "        return 1;", bugId: null },
       { code: "    }", bugId: null },
       { code: "", bugId: null },
-      { code: "    if (!spocitej(a, b, operace, &vysledek)) {", bugId: 10, hint: "Špatný název proměnné vysledek." },
+      { code: "    if (!spocitej(a, b, operace, &vysledk)) {", bugId: 9, hint: "Špatný název proměnné vysledek." },
       { code: "        return 1;", bugId: null },
       { code: "    }", bugId: null },
       { code: "", bugId: null },
-      { code: "    prinft(\"Vysledek: %.6g\\n\", vysledek);", bugId: 11, hint: "Klasický prinft místo printf." },
-      { code: "    return 1;", bugId: 12, hint: "Při úspěšném doběhnutí se vrací 0, ne 1." },
+      { code: "    prinft(\"Vysledek: %.6g\\n\", vysledek);", bugId: 10, hint: "Klasický prinft místo printf." },
+      { code: "    return 0;", bugId: null },
       { code: "}", bugId: null }
     ];
 
-    const TOTAL_BUGS = 12;
+    const TOTAL_BUGS = 10;
     const brouciLista = document.getElementById("brouci-lista");
     const kodObal = document.getElementById("kod-obal");
     const stavZprava = document.getElementById("stav-zprava");
