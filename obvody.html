@@ -3,17 +3,523 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Obvody – pracovně</title>
+  <title>Obvody – Vánoční šifrovačka</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; }
-    input { font-size: 1.4rem; letter-spacing: 0.25em; width: 180px; text-align: center; }
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      color: #fff8e7;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 14px 48px;
+      background-color: #142e22;
+      background-image:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(193, 18, 31, 0.32) 0px,
+          rgba(193, 18, 31, 0.32) 18px,
+          rgba(255, 209, 102, 0.16) 18px,
+          rgba(255, 209, 102, 0.16) 26px,
+          rgba(20, 48, 34, 0.25) 26px,
+          rgba(20, 48, 34, 0.25) 48px
+        ),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23ffd86b' stroke-width='1.5' opacity='0.35'%3E%3Ccircle cx='30' cy='30' r='3' fill='%23fff'/%3E%3Ccircle cx='145' cy='40' r='2.5' fill='%23fff'/%3E%3Ccircle cx='90' cy='150' r='3' fill='%23fff'/%3E%3Cpath d='M138 122 l12 12 m0 -12 l-12 12 m6 -16 v20'/%3E%3C/g%3E%3Ctext x='18' y='110' font-size='26'%3E%F0%9F%8E%84%3C/text%3E%3Ctext x='118' y='88' font-size='24'%3E%F0%9F%94%94%3C/text%3E%3Ctext x='62' y='168' font-size='22'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E");
+      background-size: auto, 180px 180px;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 640px;
+      background: rgba(24, 14, 20, 0.94);
+      border: 4px solid #ffd166;
+      border-radius: 24px;
+      padding: 24px 20px 28px;
+      box-shadow:
+        0 0 0 4px #c1121f,
+        0 0 28px rgba(255, 209, 102, 0.35),
+        0 18px 40px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .girlanda {
+      font-size: 1.2rem;
+      letter-spacing: 0.2em;
+      margin-bottom: 8px;
+      text-shadow: 0 0 10px #ffd166;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+      color: #ffe699;
+      text-shadow: 2px 2px 0 #9b111e;
+    }
+
+    .podtitulek {
+      margin: 0 0 18px;
+      color: #ffd6dc;
+      font-size: 0.98rem;
+    }
+
+    .obrazek-box {
+      background: #fffdf7;
+      border: 3px solid #ffd166;
+      border-radius: 16px;
+      padding: 10px;
+      margin: 0 auto 16px;
+      box-shadow: inset 0 0 0 2px #c1121f;
+    }
+
+    .obrazek-box img {
+      display: block;
+      max-width: 100%;
+      max-height: 360px;
+      width: auto;
+      height: auto;
+      margin: 0 auto;
+      border-radius: 10px;
+    }
+
+    .zadani {
+      text-align: left;
+      background: rgba(255, 248, 231, 0.08);
+      border: 2px dashed #ffd166;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      line-height: 1.5;
+      color: #fff8e7;
+    }
+
+    .zadani ul {
+      margin: 6px 0;
+      padding-left: 20px;
+    }
+
+    .odpovedi-mrizka {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .odpoved-polozka {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(20, 48, 34, 0.92);
+      border: 2px solid #ffd166;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffe699;
+    }
+
+    .odpoved-polozka input {
+      width: 92px;
+      padding: 8px 10px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-align: center;
+      color: #2b1b17;
+      background: #fffdf7;
+      border: 2px solid #c1121f;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    .odpoved-polozka input:focus {
+      border-color: #ffd166;
+      box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.45);
+    }
+
+    .tlacitko {
+      padding: 13px 26px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fff8e7;
+      background: linear-gradient(180deg, #e63946 0%, #9b111e 100%);
+      border: 2px solid #ffd166;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #590911;
+    }
+
+    .tlacitko:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #590911;
+    }
+
+    .tlacitko-zelene {
+      background: linear-gradient(180deg, #2d6a4f 0%, #1b4332 100%);
+      box-shadow: 0 5px 0 #0d241a;
+    }
+
+    .tlacitko-zelene:active {
+      box-shadow: 0 2px 0 #0d241a;
+    }
+
+    .akce-radek {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .odepreni-box {
+      padding: 18px 12px;
+    }
+
+    .odepreni-nadpis {
+      font-size: 2rem;
+      color: #ff4d6d;
+      text-shadow: 0 0 14px rgba(255, 77, 109, 0.65);
+      margin: 0 0 10px;
+    }
+
+    .napovedy-seznam {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      margin: 16px 0 20px;
+    }
+
+    .napoved-karta {
+      background: rgba(20, 48, 34, 0.92);
+      border: 2px solid #ffd166;
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+
+    .napoved-karta strong {
+      display: block;
+      color: #ffe699;
+      margin-bottom: 4px;
+    }
+
+    .skryto { display: none !important; }
   </style>
 </head>
 <body>
-  <h1>Obvody</h1>
-  <p>Sem pak přijde schéma s 5 měřicími body.</p>
-  <label for="kod">5místný kód:</label>
-  <input id="kod" maxlength="5" />
-  <button type="button">Ověřit</button>
+  <main class="panel">
+    <div class="girlanda">★ 🎄 🔔 ❄️ ⚡ 🔔 🎄 ★</div>
+
+    <!-- 1. Úvodní obrazovka -->
+    <section id="ekran-start">
+      <h1>Vánoční obvodový maraton</h1>
+      <p class="podtitulek">
+        Deset obvodů v opačném pořadí (od <strong>obv10</strong> po <strong>obv1</strong>).
+        Každý správný výpočet odemkne další nápovědu ke skrýši.
+      </p>
+      <button type="button" id="btn-zacit" class="tlacitko">Začít</button>
+    </section>
+
+    <!-- 2. Obrazovka úkolu -->
+    <section id="ekran-ukol" class="skryto">
+      <h1 id="ukol-nadpis">Obvod 10 / 10</h1>
+
+      <div class="obrazek-box">
+        <img id="ukol-obrazek" src="" alt="Schéma obvodu" />
+      </div>
+
+      <div id="ukol-zadani" class="zadani"></div>
+
+      <form id="form-odpoved">
+        <div id="odpovedi-policka" class="odpovedi-mrizka"></div>
+        <button type="submit" class="tlacitko">Ověřit</button>
+      </form>
+    </section>
+
+    <!-- 3. Přístup odepřen -->
+    <section id="ekran-odepreni" class="odepreni-box skryto">
+      <h1 class="odepreni-nadpis">Přístup odepřen</h1>
+      <p class="podtitulek">
+        Některý výpočet neseděl. Všechna pole byla vynulována – zkus to znovu.
+      </p>
+      <button type="button" id="btn-znovu" class="tlacitko">Zkusit znovu</button>
+    </section>
+
+    <!-- 4. Stránka s nápovědami -->
+    <section id="ekran-napovedy" class="skryto">
+      <h1 id="napovedy-nadpis">Nápovědy</h1>
+      <p class="podtitulek">Zatím odemčené stopy (všechny předchozí zůstávají zobrazené):</p>
+      <div id="napovedy-seznam" class="napovedy-seznam"></div>
+      <div class="akce-radek">
+        <button type="button" id="btn-dalsi-obvod" class="tlacitko tlacitko-zelene">
+          Pokračovat na další obvod
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Pokud máš jiné přípony (např. .jpg), uprav zde:
+    const PRIPONA_OBRAZKU = ".png";
+    const STORAGE_KEY = "vanoce2026_obvody_stav_v1";
+
+    // Pořadí od obv10 po obv1; napovedaCislo určuje "Nápověda 1" .. "Nápověda 10"
+    const UKOLY = [
+      {
+        id: "obv10",
+        napovedaCislo: 1,
+        napovedaText: "Placeholder – Nápověda 1 (doplníš později).",
+        zadaniHtml: "<p>Ke zdroji napětí U = 40 V je připojená smíšená síť rezistorů s hodnotami R1 = 5 Ω, R2 = 10 Ω, R3 = 4 Ω a R4 = 6 Ω. Vypočítej celkový proud I, který odebírá celý obvod ze zdroje.</p>",
+        pole: [{ symbol: "I", jednotka: "A", spravne: [4] }]
+      },
+      {
+        id: "obv9",
+        napovedaCislo: 2,
+        napovedaText: "Placeholder – Nápověda 2 (doplníš později).",
+        zadaniHtml: "<p>V obvodu na obrázku jsou dva ideální zdroje napětí (U1 = 30 V, U2 = 15 V) a tři rezistory (R1 = 5 Ω, R2 = 10 Ω, R3 = 10 Ω). Urči proud I3, který protéká prostředním rezistorem R3 směrem shora dolů.</p>",
+        pole: [{ symbol: "I3", jednotka: "A", spravne: [2] }]
+      },
+      {
+        id: "obv8",
+        napovedaCislo: 3,
+        napovedaText: "Placeholder – Nápověda 3 (doplníš později).",
+        zadaniHtml: "<p>V obvodu na obrázku působí zdroj U = 24 V a jsou v něm zapojeny rezistory R1 = 6 Ω, R2 = 12 Ω a R3 = 4 Ω. Vypočítej napětí naprázdno U0 mezi otevřenými výstupními svorkami Aout a Bout.</p>",
+        pole: [{ symbol: "U0", jednotka: "V", spravne: [16] }]
+      },
+      {
+        id: "obv7",
+        napovedaCislo: 4,
+        napovedaText: "Placeholder – Nápověda 4 (doplníš později).",
+        zadaniHtml: "<p>Obvod na obrázku tvoří odporový můstek napájený ideálním zdrojem U = 20 V. Hodnoty rezistorů jsou R1 = 2 Ω, R2 = 8 Ω, R3 = 6 Ω a R4 = 4 Ω. Vypočítej napětí UAB = UA - UB, které naměří ideální voltmetr připojený mezi uzly A a B.</p>",
+        pole: [{ symbol: "UAB", jednotka: "V", spravne: [4] }]
+      },
+      {
+        id: "obv6",
+        napovedaCislo: 5,
+        napovedaText: "Placeholder – Nápověda 5 (doplníš později).",
+        zadaniHtml: "<p>Ideální proudový zdroj dodává do obvodu na obrázku stálý proud I = 5 A. Hodnoty rezistorů jsou R1 = 3 Ω, R2 = 6 Ω a R3 = 12 Ω. Urči napětí UA (mezi uzlem A a spodním vodičem) a velikost proudu I3, který teče rezistorem R3.</p>",
+        pole: [
+          { symbol: "UA", jednotka: "V", spravne: [20] },
+          { symbol: "I3", jednotka: "A", spravne: [2] }
+        ]
+      },
+      {
+        id: "obv5",
+        napovedaCislo: 6,
+        napovedaText: "Placeholder – Nápověda 6 (doplníš později).",
+        zadaniHtml: "<p>Na obrázku je nezatížený dělič napětí zatížený větví s rezistorem R3. Znáš hodnoty U = 36 V, R1 = 4 Ω, R2 = 12 Ω a R3 = 6 Ω. Vypočítej napětí UA mezi uzlem A a spodním vodičem a proud I3, který protéká rezistorem R3.</p>",
+        pole: [
+          { symbol: "UA", jednotka: "V", spravne: [18] },
+          { symbol: "I3", jednotka: "A", spravne: [3] }
+        ]
+      },
+      {
+        id: "obv4",
+        napovedaCislo: 7,
+        napovedaText: "Placeholder – Nápověda 7 (doplníš později).",
+        zadaniHtml: "<p>Spodní vodič obvodu na obrázku je uzemněný (0 V). V obvodu působí ideální napěťový zdroj U = 24 V a ideální proudový zdroj I = 1 A, hodnoty odporů jsou R1 = 4 Ω, R2 = 6 Ω, R3 = 12 Ω a R4 = 6 Ω. Urči napětí UA v uzlu A a napětí UB v uzlu B.</p>",
+        pole: [
+          { symbol: "UA", jednotka: "V", spravne: [16] },
+          { symbol: "UB", jednotka: "V", spravne: [11] }
+        ]
+      },
+      {
+        id: "obv3",
+        napovedaCislo: 8,
+        napovedaText: "Placeholder – Nápověda 8 (doplníš později).",
+        zadaniHtml: "<p>V obvodu na obrázku jsou dva ideální zdroje napětí a tři rezistory (U1 = 28 V, U2 = 22 V, R1 = 4 Ω, R2 = 6 Ω, R3 = 4 Ω). Vypočítej proudy I1, I2 a I3 v jednotlivých větvích (směry proudů odpovídají šipkám v obrázku).</p>",
+        pole: [
+          { symbol: "I1", jednotka: "A", spravne: [3] },
+          { symbol: "I2", jednotka: "A", spravne: [1] },
+          { symbol: "I3", jednotka: "A", spravne: [4] }
+        ]
+      },
+      {
+        id: "obv2",
+        napovedaCislo: 9,
+        napovedaText: "Placeholder – Nápověda 9 (doplníš později).",
+        zadaniHtml: "<p>V obvodu na obrázku je spodní vodič uzemněn (má nulové napětí 0 V). Známe hodnoty prvků: napěťový zdroj U = 30 V, proudový zdroj I = 1 A, rezistory R1 = 5 Ω, R2 = 10 Ω, R3 = 20 Ω, R4 = 5 Ω. Pomocí metody uzlových napětí urči napětí UA v uzlu A, napětí UB v uzlu B a proud IR2, který protéká rezistorem R2 z uzlu A do uzlu B.</p>",
+        pole: [
+          { symbol: "UA", jednotka: "V", spravne: [20] },
+          { symbol: "UB", jednotka: "V", spravne: [10] },
+          { symbol: "IR2", jednotka: "A", spravne: [1] }
+        ]
+      },
+      {
+        id: "obv1",
+        napovedaCislo: 10,
+        napovedaText: "Placeholder – Nápověda 10 (doplníš později).",
+        zadaniHtml: "<p>V obvodu na obrázku jsou zapojeny dva ideální zdroje stejnosměrného napětí a tři rezistory s těmito hodnotami:</p><ul><li>U1 = 32 V, U2 = 26 V</li><li>R1 = 4 Ω, R2 = 6 Ω, R3 = 5 Ω</li></ul><p>Vypočítej proudy I1, I2 a I3 v jednotlivých větvích (směry proudů odpovídají šipkám v obrázku).</p>",
+        pole: [
+          { symbol: "I1", jednotka: "A", spravne: [3] },
+          { symbol: "I2", jednotka: "A", spravne: [1] },
+          { symbol: "I3", jednotka: "A", spravne: [4] }
+        ]
+      }
+    ];
+
+    const ekrany = {
+      start: document.getElementById("ekran-start"),
+      ukol: document.getElementById("ekran-ukol"),
+      odepreni: document.getElementById("ekran-odepreni"),
+      napovedy: document.getElementById("ekran-napovedy")
+    };
+
+    const ukolNadpis = document.getElementById("ukol-nadpis");
+    const ukolObrazek = document.getElementById("ukol-obrazek");
+    const ukolZadani = document.getElementById("ukol-zadani");
+    const odpovediPolicka = document.getElementById("odpovedi-policka");
+    const formOdpoved = document.getElementById("form-odpoved");
+    const napovedySeznam = document.getElementById("napovedy-seznam");
+    const napovedyNadpis = document.getElementById("napovedy-nadpis");
+    const btnDalsiObvod = document.getElementById("btn-dalsi-obvod");
+
+    let stav = nactiStav();
+
+    function nactiStav() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            index: Number.isInteger(parsed.index) ? parsed.index : 0,
+            odemceneNapovedy: Array.isArray(parsed.odemceneNapovedy) ? parsed.odemceneNapovedy : []
+          };
+        }
+      } catch (_) {}
+      return { index: 0, odemceneNapovedy: [] };
+    }
+
+    function ulozStav() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stav));
+      } catch (_) {}
+    }
+
+    function zobrazEkran(nazev) {
+      Object.values(ekrany).forEach((el) => el.classList.add("skryto"));
+      ekrany[nazev].classList.remove("skryto");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function vykresliUkol() {
+      if (stav.index >= UKOLY.length) {
+        vykresliNapovedy(true);
+        zobrazEkran("napovedy");
+        return;
+      }
+
+      const ukol = UKOLY[stav.index];
+      ukolNadpis.textContent = `${ukol.id.toUpperCase()} (${stav.index + 1} / ${UKOLY.length})`;
+      ukolObrazek.src = `./${ukol.id}${PRIPONA_OBRAZKU}`;
+      ukolObrazek.alt = `Schéma obvodu ${ukol.id}`;
+      ukolZadani.innerHTML = ukol.zadaniHtml;
+
+      odpovediPolicka.innerHTML = "";
+      ukol.pole.forEach((p, idx) => {
+        const wrap = document.createElement("label");
+        wrap.className = "odpoved-polozka";
+
+        const sym = document.createElement("span");
+        sym.textContent = `${p.symbol} =`;
+
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.inputMode = "decimal";
+        inp.autocomplete = "off";
+        inp.required = true;
+        inp.dataset.idx = String(idx);
+        inp.setAttribute("aria-label", `${p.symbol} v ${p.jednotka}`);
+
+        const unit = document.createElement("span");
+        unit.textContent = p.jednotka;
+
+        wrap.appendChild(sym);
+        wrap.appendChild(inp);
+        wrap.appendChild(unit);
+        odpovediPolicka.appendChild(wrap);
+      });
+
+      zobrazEkran("ukol");
+    }
+
+    function vynulujPole() {
+      odpovediPolicka.querySelectorAll("input").forEach((inp) => {
+        inp.value = "";
+      });
+    }
+
+    function vykresliNapovedy(hotovoVse) {
+      napovedySeznam.innerHTML = "";
+      const serazene = [...stav.odemceneNapovedy].sort((a, b) => a - b);
+
+      serazene.forEach((cislo) => {
+        const ukol = UKOLY.find((u) => u.napovedaCislo === cislo);
+        if (!ukol) return;
+
+        const karta = document.createElement("div");
+        karta.className = "napoved-karta";
+        karta.innerHTML = `<strong>Nápověda ${cislo}</strong><span>${ukol.napovedaText}</span>`;
+        napovedySeznam.appendChild(karta);
+      });
+
+      if (hotovoVse) {
+        napovedyNadpis.textContent = "Všechny obvody hotové – kompletní nápovědy";
+        btnDalsiObvod.classList.add("skryto");
+      } else {
+        napovedyNadpis.textContent = `Odemčeno (${serazene.length} / ${UKOLY.length})`;
+        btnDalsiObvod.classList.remove("skryto");
+      }
+    }
+
+    function parsujCislo(hodnota) {
+      const ciste = hodnota.trim().replace(",", ".");
+      if (ciste === "") return NaN;
+      return Number(ciste);
+    }
+
+    document.getElementById("btn-zacit").addEventListener("click", () => {
+      vykresliUkol();
+    });
+
+    formOdpoved.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const ukol = UKOLY[stav.index];
+      const vstupy = Array.from(odpovediPolicka.querySelectorAll("input"));
+
+      const vseSprave = ukol.pole.every((p, idx) => {
+        const zadane = parsujCislo(vstupy[idx].value);
+        if (Number.isNaN(zadane)) return false;
+        return p.spravne.some((s) => Math.abs(zadane - s) < 1e-6);
+      });
+
+      if (!vseSprave) {
+        vynulujPole();
+        zobrazEkran("odepreni");
+        return;
+      }
+
+      if (!stav.odemceneNapovedy.includes(ukol.napovedaCislo)) {
+        stav.odemceneNapovedy.push(ukol.napovedaCislo);
+      }
+      stav.index += 1;
+      ulozStav();
+
+      vykresliNapovedy(stav.index >= UKOLY.length);
+      zobrazEkran("napovedy");
+    });
+
+    document.getElementById("btn-znovu").addEventListener("click", () => {
+      vykresliUkol();
+    });
+
+    btnDalsiObvod.addEventListener("click", () => {
+      vykresliUkol();
+    });
+  </script>
 </body>
 </html>
