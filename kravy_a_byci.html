@@ -110,6 +110,12 @@
       box-shadow: 0 2px 0 #590911;
     }
 
+    .tlacitko:disabled {
+      opacity: 0.55;
+      cursor: default;
+      transform: none;
+    }
+
     .zprava {
       min-height: 22px;
       margin-top: 12px;
@@ -123,6 +129,46 @@
       font-size: 0.82rem;
       color: #f4d58d;
       opacity: 0.9;
+    }
+
+    /* Karta s nápovědou po 4 bících */
+    .vyhra-okno {
+      display: none;
+      width: 100%;
+      background: rgba(20, 48, 34, 0.96);
+      border: 4px solid #ffd166;
+      border-radius: 22px;
+      padding: 20px 18px 22px;
+      box-shadow:
+        0 0 0 4px #c1121f,
+        0 14px 32px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    .vyhra-okno.viditelne {
+      display: block;
+    }
+
+    .vyhra-titulek {
+      margin: 0 0 10px;
+      font-size: 1.35rem;
+      color: #ffe699;
+      text-shadow: 1px 1px 0 #7c1320;
+    }
+
+    .kreslo-obrazek {
+      width: 100%;
+      max-width: 240px;
+      height: auto;
+      margin: 4px auto 8px;
+      display: block;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+    }
+
+    .vyhra-text {
+      margin: 0;
+      font-size: 0.98rem;
+      color: #ffd6dc;
     }
 
     #pokusy {
@@ -184,12 +230,41 @@
           <input type="text" inputmode="numeric" maxlength="1" aria-label="3. číslice hesla" autocomplete="off" />
           <input type="text" inputmode="numeric" maxlength="1" aria-label="4. číslice hesla" autocomplete="off" />
         </div>
-        <button type="submit" class="tlacitko">Zkusit štěstí</button>
+        <button type="submit" id="btn-odeslat" class="tlacitko">Zkusit štěstí</button>
       </form>
 
       <div id="zprava" class="zprava" role="status" aria-live="polite"></div>
       <div class="paticka">Mú-ú-ú veselé svátky a žádné falešné býky</div>
     </main>
+
+    <!-- Zobrazí se až při 4 bících -->
+    <section id="vyhra" class="vyhra-okno" aria-live="polite">
+      <h2 class="vyhra-titulek">4 býci! Další stopa čeká tady:</h2>
+      <svg class="kreslo-obrazek" viewBox="0 0 220 180" role="img" aria-label="Obrázek dalšího místa">
+        <!-- Dřevěný oblouk (lyžiny) -->
+        <path d="M26 146 Q110 174 194 146" fill="none" stroke="#8b5a2b" stroke-width="10" stroke-linecap="round" />
+        <path d="M26 146 Q110 174 194 146" fill="none" stroke="#ffd166" stroke-width="2" stroke-linecap="round" opacity="0.55" />
+        <!-- Nohy -->
+        <line x1="74" y1="112" x2="64" y2="152" stroke="#6f4518" stroke-width="7" stroke-linecap="round" />
+        <line x1="142" y1="112" x2="154" y2="152" stroke="#6f4518" stroke-width="7" stroke-linecap="round" />
+        <!-- Opěradlo -->
+        <path d="M72 34 L82 108 L138 108 L148 34" fill="none" stroke="#6f4518" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+        <line x1="90" y1="40" x2="96" y2="106" stroke="#8b5a2b" stroke-width="5" stroke-linecap="round" />
+        <line x1="110" y1="36" x2="110" y2="106" stroke="#8b5a2b" stroke-width="5" stroke-linecap="round" />
+        <line x1="130" y1="40" x2="124" y2="106" stroke="#8b5a2b" stroke-width="5" stroke-linecap="round" />
+        <path d="M68 34 Q110 18 152 34" fill="none" stroke="#6f4518" stroke-width="10" stroke-linecap="round" />
+        <!-- Sedák -->
+        <rect x="64" y="102" width="92" height="16" rx="7" fill="#a47148" stroke="#4a2c10" stroke-width="2.5" />
+        <!-- Područky -->
+        <path d="M70 78 L58 84 L58 102" fill="none" stroke="#6f4518" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M150 78 L162 84 L162 102" fill="none" stroke="#6f4518" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- Vánoční deka / polštářek -->
+        <path d="M78 102 Q96 86 118 96 L112 126 Q98 118 82 124 Z" fill="#c1121f" stroke="#ffd166" stroke-width="2" />
+        <circle cx="94" cy="108" r="3" fill="#fffdf7" opacity="0.85" />
+        <circle cx="106" cy="103" r="2.5" fill="#fffdf7" opacity="0.85" />
+      </svg>
+      <p class="vyhra-text">Někde tady se to dá rozhoupat… a není to stáj.</p>
+    </section>
 
     <section id="pokusy" aria-label="Historie pokusů"></section>
   </div>
@@ -224,10 +299,14 @@
 
     const inputs = Array.from(document.querySelectorAll(".heslo-box input"));
     const form = document.getElementById("form-kod");
+    const btnOdeslat = document.getElementById("btn-odeslat");
     const zprava = document.getElementById("zprava");
+    const vyhraEl = document.getElementById("vyhra");
     const pokusyContainer = document.getElementById("pokusy");
     const tplKrava = document.getElementById("tpl-krava");
     const tplByk = document.getElementById("tpl-byk");
+
+    let vyhrano = false;
 
     inputs.forEach((inp, idx) => {
       inp.addEventListener("input", () => {
@@ -302,19 +381,29 @@
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const cislice = inputs.map((i) => i.value);
+      if (vyhrano) return;
 
+      const cislice = inputs.map((i) => i.value);
       if (cislice.some((ch) => !/^\d$/.test(ch))) {
         zprava.textContent = "Zadej všech 4 číslice.";
         return;
       }
 
       const { K, B } = vyhodnotKod(cislice);
-      pridejPokus(cislice.join(""), K, B);
 
+      if (B === 4) {
+        vyhrano = true;
+        inputs.forEach((i) => (i.disabled = true));
+        btnOdeslat.disabled = true;
+        zprava.textContent = "";
+        vyhraEl.classList.add("viditelne");
+        return;
+      }
+
+      pridejPokus(cislice.join(""), K, B);
       inputs.forEach((i) => (i.value = ""));
       inputs[0].focus();
-      zprava.textContent = B === 4 ? "Kód 3462 rozluštěn!" : "";
+      zprava.textContent = "";
     });
   </script>
 </body>
